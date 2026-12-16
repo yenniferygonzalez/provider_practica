@@ -1,66 +1,62 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../theme/app_tema.dart';
 
-/// Fondo en degradado con círculos de luz
+/// Fondo degradado de rosa a crema, común a todas las pantallas.
 class Fondo extends StatelessWidget {
   const Fondo({super.key, required this.child});
-  final Widget child;
 
-  Widget _luz(Color color, double tam) => Container(
-        width: tam,
-        height: tam,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(
-            colors: [color.withValues(alpha: 0.6), color.withValues(alpha: 0)],
-          ),
-        ),
-      );
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF0B1F3A), Color(0xFF123C52)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colores.rosa,
+            Colores.naranja,
+            Colores.durazno,
+            Colores.crema,
+          ],
+          stops: [0, 0.35, 0.7, 1],
         ),
       ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Positioned(top: -80, left: -60, child: _luz(const Color(0xFF2DD4BF), 300)),
-          Positioned(bottom: -100, right: -80, child: _luz(const Color(0xFF6C8CFF), 340)),
-          SafeArea(child: child),
-        ],
-      ),
+      child: SafeArea(child: child),
     );
   }
 }
 
-/// Tarjeta translúcida tipo vidrio
+/// Tarjeta translúcida con desenfoque (efecto vidrio).
 class TarjetaVidrio extends StatelessWidget {
-  const TarjetaVidrio({super.key, required this.child});
+  const TarjetaVidrio({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(20),
+  });
+
   final Widget child;
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
         child: Container(
-          padding: const EdgeInsets.all(20),
+          padding: padding,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.7)),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                Colors.white.withValues(alpha: 0.22),
-                Colors.white.withValues(alpha: 0.06),
+                Colors.white.withValues(alpha: 0.6),
+                Colors.white.withValues(alpha: 0.25),
               ],
             ),
           ),
@@ -71,9 +67,43 @@ class TarjetaVidrio extends StatelessWidget {
   }
 }
 
-/// Animación de entrada: aparece y sube
+/// Etiqueta pequeña de estado (por ejemplo, "Pendiente").
+class Etiqueta extends StatelessWidget {
+  const Etiqueta({
+    super.key,
+    required this.texto,
+    required this.fondo,
+    required this.color,
+  });
+
+  final String texto;
+  final Color fondo;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(
+        color: fondo,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        texto,
+        style: TextStyle(
+          color: color,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+/// Animación de entrada: el contenido aparece y sube un poco.
 class Aparecer extends StatelessWidget {
   const Aparecer({super.key, required this.child, this.orden = 0});
+
   final Widget child;
   final int orden;
 
