@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/temas_provider.dart';
 import '../theme/app_tema.dart';
 import '../widgets/efectos.dart';
 import 'lista_screen.dart';
@@ -71,9 +73,11 @@ class PerfilScreen extends StatelessWidget {
                 ),
               ),
             ),
+            const SizedBox(height: 16),
+            const Aparecer(orden: 3, child: _ResumenProgreso()),
             const SizedBox(height: 24),
             Aparecer(
-              orden: 3,
+              orden: 4,
               child: FilledButton.icon(
                 icon: const Icon(Icons.menu_book),
                 label: const Text('Ver temas'),
@@ -82,6 +86,39 @@ class PerfilScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Muestra el progreso leído del Provider. Es un widget aparte para que,
+/// al cambiar el estado, solo se reconstruya esta tarjeta y no todo el perfil.
+class _ResumenProgreso extends StatelessWidget {
+  const _ResumenProgreso();
+
+  @override
+  Widget build(BuildContext context) {
+    final estado = context.watch<TemasProvider>();
+    return TarjetaVidrio(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Mi progreso',
+              style: TextStyle(color: Colores.textoSuave)),
+          const SizedBox(height: 8),
+          Text(
+            '${estado.completados} de ${estado.total} temas completados',
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 12),
+          LinearProgressIndicator(
+            value: estado.progreso,
+            color: Colores.texto,
+            backgroundColor: Colors.white.withValues(alpha: 0.6),
+            minHeight: 8,
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ],
       ),
     );
   }
@@ -116,7 +153,7 @@ class _Avatar extends StatelessWidget {
               fontFamily: 'serif',
               fontSize: 48,
               fontWeight: FontWeight.w700,
-              color: Colores.peligro,
+              color: Colores.texto,
             ),
           ),
         ),

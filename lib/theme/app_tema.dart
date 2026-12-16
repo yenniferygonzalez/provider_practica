@@ -34,8 +34,8 @@ ThemeData crearTema() {
     colorScheme: esquema,
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: Colores.texto,
-        foregroundColor: Colors.white,
+        backgroundColor: Colors.white,
+        foregroundColor: Colores.texto,
         shape: const StadiumBorder(),
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),

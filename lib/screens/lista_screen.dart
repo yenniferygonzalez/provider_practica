@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../models/tema.dart';
+import '../providers/temas_provider.dart';
 import '../theme/app_tema.dart';
 import '../widgets/efectos.dart';
 import '../widgets/tema_card.dart';
@@ -14,14 +16,6 @@ class ListaScreen extends StatefulWidget {
 class _ListaScreenState extends State<ListaScreen> {
   final controladorTitulo = TextEditingController();
   final controladorDetalle = TextEditingController();
-  final List<Tema> temas = [
-    Tema('Widgets', 'Piezas de la interfaz'),
-    Tema('Layouts', 'Row, Column y Stack'),
-    Tema('setState', 'Estado local'),
-    Tema('Provider', 'Estado compartido'),
-  ];
-
-  int get completados => temas.where((t) => t.completado).length;
 
   Future<void> agregarTema() async {
     controladorTitulo.clear();
@@ -63,13 +57,14 @@ class _ListaScreenState extends State<ListaScreen> {
     final titulo = controladorTitulo.text.trim();
     final detalle = controladorDetalle.text.trim();
     if (confirmado != true || titulo.isEmpty || !mounted) return;
-    setState(() => temas.add(Tema(titulo, detalle)));
+    // read: solo ejecuta una acción, no necesita reconstruir este widget.
+    context.read<TemasProvider>().agregar(titulo, detalle);
   }
 
   void eliminarTema(Tema tema) {
-    final indice = temas.indexOf(tema);
+    final provider = context.read<TemasProvider>();
+    final indice = provider.eliminar(tema);
     if (indice == -1) return;
-    setState(() => temas.removeAt(indice));
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -79,9 +74,7 @@ class _ListaScreenState extends State<ListaScreen> {
           content: Text('"${tema.titulo}" eliminado'),
           action: SnackBarAction(
             label: 'Deshacer',
-            onPressed: () => setState(
-              () => temas.insert(indice.clamp(0, temas.length), tema),
-            ),
+            onPressed: () => provider.restaurar(indice, tema),
           ),
         ),
       );
@@ -96,6 +89,10 @@ class _ListaScreenState extends State<ListaScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // watch: esta pantalla se reconstruye cuando el Provider avisa un cambio.
+    final estado = context.watch<TemasProvider>();
+    final temas = estado.temas;
+
     return Scaffold(
       body: Fondo(
         child: ListView(
@@ -134,7 +131,7 @@ class _ListaScreenState extends State<ListaScreen> {
                       style: TextStyle(color: Colores.textoSuave)),
                   const SizedBox(height: 8),
                   Text(
-                    '$completados / ${temas.length}',
+                    '${estado.completados} / ${estado.total}',
                     style: const TextStyle(
                       fontFamily: 'serif',
                       fontSize: 44,
@@ -143,7 +140,7 @@ class _ListaScreenState extends State<ListaScreen> {
                   ),
                   const SizedBox(height: 12),
                   LinearProgressIndicator(
-                    value: temas.isEmpty ? 0 : completados / temas.length,
+                    value: estado.progreso,
                     color: Colores.texto,
                     backgroundColor: Colors.white.withValues(alpha: 0.6),
                     minHeight: 8,
@@ -161,9 +158,13 @@ class _ListaScreenState extends State<ListaScreen> {
             for (final tema in temas)
               TemaCard(
                 tema: tema,
-                onCambiarCompletado: (valor) =>
-                    setState(() => tema.completado = valor),
-                onRepasar: () => setState(() => tema.repasos++),
+                onCambiarCompletado: (valor) => context
+                    .read<TemasProvider>()
+                    .cambiarCompletado(tema, valor),
+                onSumarRepaso: () =>
+                    context.read<TemasProvider>().sumarRepaso(tema),
+                onRestarRepaso: () =>
+                    context.read<TemasProvider>().restarRepaso(tema),
                 onEliminar: () => eliminarTema(tema),
               ),
           ],

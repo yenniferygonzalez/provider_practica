@@ -9,13 +9,15 @@ class TemaCard extends StatelessWidget {
     super.key,
     required this.tema,
     required this.onCambiarCompletado,
-    required this.onRepasar,
+    required this.onSumarRepaso,
+    required this.onRestarRepaso,
     required this.onEliminar,
   });
 
   final Tema tema;
   final ValueChanged<bool> onCambiarCompletado;
-  final VoidCallback onRepasar;
+  final VoidCallback onSumarRepaso;
+  final VoidCallback onRestarRepaso;
   final VoidCallback onEliminar;
 
   @override
@@ -68,11 +70,24 @@ class TemaCard extends StatelessWidget {
                           ),
                         Row(
                           children: [
-                            Text('Repasos: ${tema.repasos}'),
+                            const Text('Repasos:'),
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              icon: const Icon(Icons.remove_circle_outline),
+                              onPressed:
+                                  tema.repasos > 0 ? onRestarRepaso : null,
+                            ),
+                            Text(
+                              '${tema.repasos}',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                             IconButton(
                               visualDensity: VisualDensity.compact,
                               icon: const Icon(Icons.add_circle_outline),
-                              onPressed: onRepasar,
+                              onPressed: onSumarRepaso,
                             ),
                           ],
                         ),
