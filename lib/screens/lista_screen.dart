@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../models/tema.dart';
+import '../providers/temas_provider.dart';
 import '../theme/app_tema.dart';
 import '../widgets/efectos.dart';
 import '../widgets/tema_card.dart';
@@ -14,14 +16,6 @@ class ListaScreen extends StatefulWidget {
 class _ListaScreenState extends State<ListaScreen> {
   final controladorTitulo = TextEditingController();
   final controladorDetalle = TextEditingController();
-  final List<Tema> temas = [
-    Tema('Widgets', 'Piezas de la interfaz'),
-    Tema('Layouts', 'Row, Column y Stack'),
-    Tema('setState', 'Estado local'),
-    Tema('Provider', 'Estado compartido'),
-  ];
-
-  int get completados => temas.where((t) => t.completado).length;
 
   Future<void> agregarTema() async {
     controladorTitulo.clear();
@@ -63,13 +57,14 @@ class _ListaScreenState extends State<ListaScreen> {
     final titulo = controladorTitulo.text.trim();
     final detalle = controladorDetalle.text.trim();
     if (confirmado != true || titulo.isEmpty || !mounted) return;
-    setState(() => temas.add(Tema(titulo, detalle)));
+    // read: solo ejecuta una acción, no necesita reconstruir este widget.
+    context.read<TemasProvider>().agregar(titulo, detalle);
   }
 
   void eliminarTema(Tema tema) {
-    final indice = temas.indexOf(tema);
+    final provider = context.read<TemasProvider>();
+    final indice = provider.eliminar(tema);
     if (indice == -1) return;
-    setState(() => temas.removeAt(indice));
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -79,9 +74,7 @@ class _ListaScreenState extends State<ListaScreen> {
           content: Text('"${tema.titulo}" eliminado'),
           action: SnackBarAction(
             label: 'Deshacer',
-            onPressed: () => setState(
-              () => temas.insert(indice.clamp(0, temas.length), tema),
-            ),
+            onPressed: () => provider.restaurar(indice, tema),
           ),
         ),
       );
@@ -96,79 +89,124 @@ class _ListaScreenState extends State<ListaScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // watch: esta pantalla se reconstruye cuando el Provider avisa un cambio.
+    final temas = context.watch<TemasProvider>().temas;
+
     return Scaffold(
       body: Fondo(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        child: Column(
           children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: IconButton.filled(
-                style: IconButton.styleFrom(
-                  backgroundColor: Colors.white.withValues(alpha: 0.5),
-                  foregroundColor: Colores.texto,
-                ),
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text('Temas a estudiar', style: estiloTitulo),
-            const SizedBox(height: 4),
-            const Text(
-              'Marca lo que ya estudiaste',
-              style: TextStyle(color: Colores.textoSuave),
-            ),
-            const SizedBox(height: 20),
-            FilledButton.icon(
-              icon: const Icon(Icons.add),
-              label: const Text('Agregar tema'),
-              onPressed: agregarTema,
-            ),
-            const SizedBox(height: 20),
-            TarjetaVidrio(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            // Fuera del ListView: se queda fijo mientras la lista se desplaza.
+            const _Encabezado(),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
                 children: [
-                  const Text('Progreso',
-                      style: TextStyle(color: Colores.textoSuave)),
-                  const SizedBox(height: 8),
-                  Text(
-                    '$completados / ${temas.length}',
-                    style: const TextStyle(
-                      fontFamily: 'serif',
-                      fontSize: 44,
-                      fontWeight: FontWeight.w700,
+                  const _ProgresoCompacto(),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    icon: const Icon(Icons.add),
+                    label: const Text('Agregar tema'),
+                    onPressed: agregarTema,
+                  ),
+                  const SizedBox(height: 20),
+                  if (temas.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Center(child: Text('No hay temas. Agrega uno.')),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  LinearProgressIndicator(
-                    value: temas.isEmpty ? 0 : completados / temas.length,
-                    color: Colores.texto,
-                    backgroundColor: Colors.white.withValues(alpha: 0.6),
-                    minHeight: 8,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
+                  for (final tema in temas)
+                    TemaCard(
+                      tema: tema,
+                      onCambiarCompletado: (valor) => context
+                          .read<TemasProvider>()
+                          .cambiarCompletado(tema, valor),
+                      onSumarRepaso: () =>
+                          context.read<TemasProvider>().sumarRepaso(tema),
+                      onRestarRepaso: () =>
+                          context.read<TemasProvider>().restarRepaso(tema),
+                      onEliminar: () => eliminarTema(tema),
+                    ),
                 ],
               ),
             ),
-            const SizedBox(height: 24),
-            if (temas.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(child: Text('No hay temas. Agrega uno.')),
-              ),
-            for (final tema in temas)
-              TemaCard(
-                tema: tema,
-                onCambiarCompletado: (valor) =>
-                    setState(() => tema.completado = valor),
-                onRepasar: () => setState(() => tema.repasos++),
-                onEliminar: () => eliminarTema(tema),
-              ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Barra superior fija: botón de regresar y título.
+class _Encabezado extends StatelessWidget {
+  const _Encabezado();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+      child: Row(
+        children: [
+          IconButton.filled(
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white.withValues(alpha: 0.5),
+              foregroundColor: Colores.texto,
+            ),
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => Navigator.pop(context),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Temas a estudiar',
+              style: estiloTitulo.copyWith(fontSize: 28),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Progreso en una sola línea, sin tarjeta, para distinguirlo de los temas.
+/// Lee el Provider por su cuenta: al marcar un tema solo se reconstruye esto.
+class _ProgresoCompacto extends StatelessWidget {
+  const _ProgresoCompacto();
+
+  @override
+  Widget build(BuildContext context) {
+    final estado = context.watch<TemasProvider>();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text(
+              'Progreso',
+              style: TextStyle(fontSize: 13, color: Colores.texto),
+            ),
+            Text(
+              '${estado.completados} de ${estado.total}',
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        TweenAnimationBuilder<double>(
+          tween: Tween(end: estado.progreso),
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+          builder: (context, valor, _) => LinearProgressIndicator(
+            value: valor,
+            minHeight: 4,
+            color: Colores.texto,
+            backgroundColor: Colors.white.withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+      ],
     );
   }
 }
