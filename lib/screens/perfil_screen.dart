@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/temas_provider.dart';
 import '../theme/app_tema.dart';
+import '../utils/registro_rebuilds.dart';
 import '../widgets/efectos.dart';
 import 'lista_screen.dart';
 
@@ -75,6 +76,8 @@ class PerfilScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             const Aparecer(orden: 3, child: _ResumenProgreso()),
+            const SizedBox(height: 12),
+            const Aparecer(orden: 3, child: _ResumenRepasos()),
             const SizedBox(height: 24),
             Aparecer(
               orden: 4,
@@ -91,14 +94,20 @@ class PerfilScreen extends StatelessWidget {
   }
 }
 
-/// Muestra el progreso leído del Provider. Es un widget aparte para que,
-/// al cambiar el estado, solo se reconstruya esta tarjeta y no todo el perfil.
+/// Progreso de temas completados.
+/// Usa select: solo se reconstruye si cambian los completados o el total,
+/// y no cuando cambian los repasos.
 class _ResumenProgreso extends StatelessWidget {
   const _ResumenProgreso();
 
   @override
   Widget build(BuildContext context) {
-    final estado = context.watch<TemasProvider>();
+    registrarReconstruccion('progreso del perfil (select)');
+    final completados =
+        context.select<TemasProvider, int>((p) => p.completados);
+    final total = context.select<TemasProvider, int>((p) => p.total);
+    final progreso = total == 0 ? 0.0 : completados / total;
+
     return TarjetaVidrio(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,12 +116,12 @@ class _ResumenProgreso extends StatelessWidget {
               style: TextStyle(color: Colores.textoSuave)),
           const SizedBox(height: 8),
           Text(
-            '${estado.completados} de ${estado.total} temas completados',
+            '$completados de $total temas completados',
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
           LinearProgressIndicator(
-            value: estado.progreso,
+            value: progreso,
             color: Colores.texto,
             backgroundColor: Colors.white.withValues(alpha: 0.6),
             minHeight: 8,
@@ -120,6 +129,42 @@ class _ResumenProgreso extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Total de repasos.
+/// Usa Selector: solo se reconstruye cuando cambian los repasos totales.
+class _ResumenRepasos extends StatelessWidget {
+  const _ResumenRepasos();
+
+  @override
+  Widget build(BuildContext context) {
+    return Selector<TemasProvider, int>(
+      selector: (_, provider) => provider.repasosTotales,
+      builder: (context, repasos, _) {
+        registrarReconstruccion('repasos del perfil (Selector)');
+        return TarjetaVidrio(
+          child: Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Repasos totales',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                ),
+              ),
+              Text(
+                '$repasos',
+                style: const TextStyle(
+                  fontFamily: 'serif',
+                  fontSize: 28,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -153,7 +198,7 @@ class _Avatar extends StatelessWidget {
               fontFamily: 'serif',
               fontSize: 48,
               fontWeight: FontWeight.w700,
-              color: Colores.texto,
+              color: Colores.rosa,
             ),
           ),
         ),

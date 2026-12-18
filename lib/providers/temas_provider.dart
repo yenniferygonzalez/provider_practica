@@ -16,6 +16,7 @@ class TemasProvider extends ChangeNotifier {
   int get total => _temas.length;
 
   int get completados => _temas.where((t) => t.completado).length;
+  int get repasosTotales => _temas.fold(0, (suma, t) => suma + t.repasos);
 
   double get progreso => _temas.isEmpty ? 0 : completados / _temas.length;
 
