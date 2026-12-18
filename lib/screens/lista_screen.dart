@@ -5,6 +5,7 @@ import '../providers/temas_provider.dart';
 import '../theme/app_tema.dart';
 import '../widgets/efectos.dart';
 import '../widgets/tema_card.dart';
+import '../widgets/encabezado_pantalla.dart';
 
 class ListaScreen extends StatefulWidget {
   const ListaScreen({super.key});
@@ -97,7 +98,7 @@ class _ListaScreenState extends State<ListaScreen> {
         child: Column(
           children: [
             // Fuera del ListView: se queda fijo mientras la lista se desplaza.
-            const _Encabezado(),
+            const EncabezadoPantalla(titulo: 'Temas a estudiar'),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
@@ -132,38 +133,6 @@ class _ListaScreenState extends State<ListaScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Barra superior fija: botón de regresar y título.
-class _Encabezado extends StatelessWidget {
-  const _Encabezado();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
-      child: Row(
-        children: [
-          IconButton.filled(
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.5),
-              foregroundColor: Colores.texto,
-            ),
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () => Navigator.pop(context),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              'Temas a estudiar',
-              style: estiloTitulo.copyWith(fontSize: 28),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
       ),
     );
   }
