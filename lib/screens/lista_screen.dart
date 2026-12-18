@@ -1,69 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/tema.dart';
+import '../providers/formulario_tema_provider.dart';
 import '../providers/temas_provider.dart';
 import '../theme/app_tema.dart';
 import '../utils/registro_rebuilds.dart';
 import '../widgets/efectos.dart';
 import '../widgets/encabezado_pantalla.dart';
 import '../widgets/tema_card.dart';
+import 'formulario_tema_screen.dart';
 
-class ListaScreen extends StatefulWidget {
+class ListaScreen extends StatelessWidget {
   const ListaScreen({super.key});
 
-  @override
-  State<ListaScreen> createState() => _ListaScreenState();
-}
-
-class _ListaScreenState extends State<ListaScreen> {
-  final controladorTitulo = TextEditingController();
-  final controladorDetalle = TextEditingController();
-
-  Future<void> agregarTema() async {
-    controladorTitulo.clear();
-    controladorDetalle.clear();
-    final confirmado = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Nuevo tema'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: controladorTitulo,
-              autofocus: true,
-              textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(labelText: 'Nombre del tema'),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: controladorDetalle,
-              textInputAction: TextInputAction.done,
-              decoration: const InputDecoration(labelText: 'Detalle'),
-              onSubmitted: (_) => Navigator.pop(dialogContext, true),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Agregar'),
-          ),
-        ],
-      ),
+  void _abrirFormulario(BuildContext context) {
+    // Empieza con el formulario vacío cada vez que se abre.
+    context.read<FormularioTemaProvider>().limpiar();
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const FormularioTemaScreen()),
     );
-    final titulo = controladorTitulo.text.trim();
-    final detalle = controladorDetalle.text.trim();
-    if (confirmado != true || titulo.isEmpty || !mounted) return;
-    // read: solo ejecuta una acción, no necesita reconstruir este widget.
-    context.read<TemasProvider>().agregar(titulo, detalle);
   }
 
-  void eliminarTema(Tema tema) {
+  void _eliminarTema(BuildContext context, Tema tema) {
     final provider = context.read<TemasProvider>();
     final indice = provider.eliminar(tema);
     if (indice == -1) return;
@@ -80,13 +39,6 @@ class _ListaScreenState extends State<ListaScreen> {
           ),
         ),
       );
-  }
-
-  @override
-  void dispose() {
-    controladorTitulo.dispose(); // libera los controladores
-    controladorDetalle.dispose();
-    super.dispose();
   }
 
   @override
@@ -110,7 +62,7 @@ class _ListaScreenState extends State<ListaScreen> {
                       FilledButton.icon(
                         icon: const Icon(Icons.add),
                         label: const Text('Agregar tema'),
-                        onPressed: agregarTema,
+                        onPressed: () => _abrirFormulario(context),
                       ),
                       const SizedBox(height: 20),
                       if (temas.isEmpty)
@@ -129,7 +81,7 @@ class _ListaScreenState extends State<ListaScreen> {
                               context.read<TemasProvider>().sumarRepaso(tema),
                           onRestarRepaso: () =>
                               context.read<TemasProvider>().restarRepaso(tema),
-                          onEliminar: () => eliminarTema(tema),
+                          onEliminar: () => _eliminarTema(context, tema),
                         ),
                     ],
                   );

@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'providers/formulario_tema_provider.dart';
 import 'providers/temas_provider.dart';
 import 'screens/perfil_screen.dart';
 import 'theme/app_tema.dart';
 
 void main() {
   runApp(
-    // El Provider va arriba de MaterialApp para que lo vean todas las pantallas.
-    ChangeNotifierProvider(
-      create: (_) => TemasProvider(),
+    // Los dos Providers van arriba de MaterialApp para que todas las
+    // pantallas, incluidas las que se abren con Navigator, los encuentren.
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => TemasProvider()),
+        ChangeNotifierProvider(create: (_) => FormularioTemaProvider()),
+      ],
       child: const MyApp(),
     ),
   );
