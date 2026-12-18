@@ -3,9 +3,10 @@ import 'package:provider/provider.dart';
 import '../models/tema.dart';
 import '../providers/temas_provider.dart';
 import '../theme/app_tema.dart';
+import '../utils/registro_rebuilds.dart';
 import '../widgets/efectos.dart';
-import '../widgets/tema_card.dart';
 import '../widgets/encabezado_pantalla.dart';
+import '../widgets/tema_card.dart';
 
 class ListaScreen extends StatefulWidget {
   const ListaScreen({super.key});
@@ -90,45 +91,49 @@ class _ListaScreenState extends State<ListaScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // watch: esta pantalla se reconstruye cuando el Provider avisa un cambio.
-    final temas = context.watch<TemasProvider>().temas;
-
     return Scaffold(
       body: Fondo(
         child: Column(
           children: [
-            // Fuera del ListView: se queda fijo mientras la lista se desplaza.
             const EncabezadoPantalla(titulo: 'Temas a estudiar'),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-                children: [
-                  const _ProgresoCompacto(),
-                  const SizedBox(height: 16),
-                  FilledButton.icon(
-                    icon: const Icon(Icons.add),
-                    label: const Text('Agregar tema'),
-                    onPressed: agregarTema,
-                  ),
-                  const SizedBox(height: 20),
-                  if (temas.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Center(child: Text('No hay temas. Agrega uno.')),
-                    ),
-                  for (final tema in temas)
-                    TemaCard(
-                      tema: tema,
-                      onCambiarCompletado: (valor) => context
-                          .read<TemasProvider>()
-                          .cambiarCompletado(tema, valor),
-                      onSumarRepaso: () =>
-                          context.read<TemasProvider>().sumarRepaso(tema),
-                      onRestarRepaso: () =>
-                          context.read<TemasProvider>().restarRepaso(tema),
-                      onEliminar: () => eliminarTema(tema),
-                    ),
-                ],
+              // Consumer: solo esta lista se reconstruye cuando cambia el estado.
+              child: Consumer<TemasProvider>(
+                builder: (context, estado, _) {
+                  registrarReconstruccion('lista de temas (Consumer)');
+                  final temas = estado.temas;
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                    children: [
+                      const _ProgresoCompacto(),
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        icon: const Icon(Icons.add),
+                        label: const Text('Agregar tema'),
+                        onPressed: agregarTema,
+                      ),
+                      const SizedBox(height: 20),
+                      if (temas.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.all(24),
+                          child:
+                              Center(child: Text('No hay temas. Agrega uno.')),
+                        ),
+                      for (final tema in temas)
+                        TemaCard(
+                          tema: tema,
+                          onCambiarCompletado: (valor) => context
+                              .read<TemasProvider>()
+                              .cambiarCompletado(tema, valor),
+                          onSumarRepaso: () =>
+                              context.read<TemasProvider>().sumarRepaso(tema),
+                          onRestarRepaso: () =>
+                              context.read<TemasProvider>().restarRepaso(tema),
+                          onEliminar: () => eliminarTema(tema),
+                        ),
+                    ],
+                  );
+                },
               ),
             ),
           ],
@@ -139,13 +144,18 @@ class _ListaScreenState extends State<ListaScreen> {
 }
 
 /// Progreso en una sola línea, sin tarjeta, para distinguirlo de los temas.
-/// Lee el Provider por su cuenta: al marcar un tema solo se reconstruye esto.
+/// Usa select: solo se reconstruye si cambian los completados o el total.
 class _ProgresoCompacto extends StatelessWidget {
   const _ProgresoCompacto();
 
   @override
   Widget build(BuildContext context) {
-    final estado = context.watch<TemasProvider>();
+    registrarReconstruccion('progreso de la lista (select)');
+    final completados =
+        context.select<TemasProvider, int>((p) => p.completados);
+    final total = context.select<TemasProvider, int>((p) => p.total);
+    final progreso = total == 0 ? 0.0 : completados / total;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -157,14 +167,14 @@ class _ProgresoCompacto extends StatelessWidget {
               style: TextStyle(fontSize: 13, color: Colores.texto),
             ),
             Text(
-              '${estado.completados} de ${estado.total}',
+              '$completados de $total',
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),
           ],
         ),
         const SizedBox(height: 6),
         TweenAnimationBuilder<double>(
-          tween: Tween(end: estado.progreso),
+          tween: Tween(end: progreso),
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeOut,
           builder: (context, valor, _) => LinearProgressIndicator(
