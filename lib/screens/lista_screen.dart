@@ -7,8 +7,10 @@ import '../theme/app_tema.dart';
 import '../utils/registro_rebuilds.dart';
 import '../widgets/efectos.dart';
 import '../widgets/encabezado_pantalla.dart';
+import '../widgets/esqueleto.dart';
 import '../widgets/tema_card.dart';
 import 'formulario_tema_screen.dart';
+import 'sugeridos_screen.dart';
 
 class ListaScreen extends StatelessWidget {
   const ListaScreen({super.key});
@@ -19,6 +21,13 @@ class ListaScreen extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const FormularioTemaScreen()),
+    );
+  }
+
+  void _abrirSugeridos(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const SugeridosScreen()),
     );
   }
 
@@ -54,36 +63,57 @@ class ListaScreen extends StatelessWidget {
                 builder: (context, estado, _) {
                   registrarReconstruccion('lista de temas (Consumer)');
                   final temas = estado.temas;
-                  return ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-                    children: [
-                      const _ProgresoCompacto(),
-                      const SizedBox(height: 16),
-                      FilledButton.icon(
-                        icon: const Icon(Icons.add),
-                        label: const Text('Agregar tema'),
-                        onPressed: () => _abrirFormulario(context),
-                      ),
-                      const SizedBox(height: 20),
-                      if (temas.isEmpty)
-                        const Padding(
-                          padding: EdgeInsets.all(24),
-                          child:
-                              Center(child: Text('No hay temas. Agrega uno.')),
+                  return RefreshIndicator(
+                    color: Colores.texto,
+                    // Al deslizar hacia abajo se recarga la lista.
+                    onRefresh: estado.recargar,
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                      children: [
+                        const _ProgresoCompacto(),
+                        const SizedBox(height: 16),
+                        FilledButton.icon(
+                          icon: const Icon(Icons.add),
+                          label: const Text('Agregar tema'),
+                          onPressed: () => _abrirFormulario(context),
                         ),
-                      for (final tema in temas)
-                        TemaCard(
-                          tema: tema,
-                          onCambiarCompletado: (valor) => context
-                              .read<TemasProvider>()
-                              .cambiarCompletado(tema, valor),
-                          onSumarRepaso: () =>
-                              context.read<TemasProvider>().sumarRepaso(tema),
-                          onRestarRepaso: () =>
-                              context.read<TemasProvider>().restarRepaso(tema),
-                          onEliminar: () => _eliminarTema(context, tema),
+                        const SizedBox(height: 12),
+                        OutlinedButton.icon(
+                          icon: const Icon(Icons.lightbulb_outline),
+                          label: const Text('Temas sugeridos'),
+                          onPressed: () => _abrirSugeridos(context),
                         ),
-                    ],
+                        const SizedBox(height: 20),
+                        if (estado.recargando)
+                          EsqueletoListaTemas(
+                            cantidad: temas.length.clamp(2, 6),
+                          )
+                        else ...[
+                          if (temas.isEmpty)
+                            const Padding(
+                              padding: EdgeInsets.all(24),
+                              child: Center(
+                                child: Text('No hay temas. Agrega uno.'),
+                              ),
+                            ),
+                          for (final tema in temas)
+                            TemaCard(
+                              tema: tema,
+                              onCambiarCompletado: (valor) => context
+                                  .read<TemasProvider>()
+                                  .cambiarCompletado(tema, valor),
+                              onSumarRepaso: () => context
+                                  .read<TemasProvider>()
+                                  .sumarRepaso(tema),
+                              onRestarRepaso: () => context
+                                  .read<TemasProvider>()
+                                  .restarRepaso(tema),
+                              onEliminar: () => _eliminarTema(context, tema),
+                            ),
+                        ],
+                      ],
+                    ),
                   );
                 },
               ),
