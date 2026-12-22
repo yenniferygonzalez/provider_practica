@@ -4,15 +4,22 @@ import 'providers/formulario_tema_provider.dart';
 import 'providers/temas_provider.dart';
 import 'screens/perfil_screen.dart';
 import 'theme/app_tema.dart';
+import 'providers/sugeridos_provider.dart';
+import 'repositories/temas_sugeridos_repository.dart';
+import 'services/trivia_service.dart';
 
 void main() {
   runApp(
-    // Los dos Providers van arriba de MaterialApp para que todas las
-    // pantallas, incluidas las que se abren con Navigator, los encuentren.
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => TemasProvider()),
         ChangeNotifierProvider(create: (_) => FormularioTemaProvider()),
+        ChangeNotifierProvider(
+          // Aquí se arma la cadena: servicio -> repositorio -> Provider.
+          create: (_) => SugeridosProvider(
+            TemasSugeridosRepository(TriviaService()),
+          ),
+        ),
       ],
       child: const MyApp(),
     ),

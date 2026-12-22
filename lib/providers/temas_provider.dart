@@ -10,15 +10,36 @@ class TemasProvider extends ChangeNotifier {
     Tema('Provider', 'Estado compartido'),
   ];
 
+  bool _recargando = false;
+
   /// Lista de solo lectura: solo se modifica con los métodos de esta clase.
   List<Tema> get temas => List.unmodifiable(_temas);
+
+  bool get recargando => _recargando;
 
   int get total => _temas.length;
 
   int get completados => _temas.where((t) => t.completado).length;
+
   int get repasosTotales => _temas.fold(0, (suma, t) => suma + t.repasos);
 
   double get progreso => _temas.isEmpty ? 0 : completados / _temas.length;
+
+  bool existeTitulo(String titulo) => _temas.any(
+        (t) => t.titulo.toLowerCase() == titulo.toLowerCase(),
+      );
+
+  /// Recarga simulada: por ahora los temas viven en memoria, así que solo
+  /// se espera un momento para mostrar el esqueleto.
+  /// En el Día 8, aquí se leerán los datos del almacenamiento local.
+  Future<void> recargar() async {
+    if (_recargando) return;
+    _recargando = true;
+    notifyListeners();
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    _recargando = false;
+    notifyListeners();
+  }
 
   void agregar(String titulo, String detalle) {
     _temas.add(Tema(titulo, detalle));
