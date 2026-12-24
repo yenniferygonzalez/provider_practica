@@ -7,6 +7,7 @@ import 'theme/app_tema.dart';
 import 'providers/sugeridos_provider.dart';
 import 'repositories/temas_sugeridos_repository.dart';
 import 'services/trivia_service.dart';
+import 'providers/configuracion_provider.dart';
 
 void main() {
   runApp(
@@ -14,11 +15,12 @@ void main() {
       providers: [
         ChangeNotifierProvider(create: (_) => TemasProvider()),
         ChangeNotifierProvider(create: (_) => FormularioTemaProvider()),
-        ChangeNotifierProvider(
-          // Aquí se arma la cadena: servicio -> repositorio -> Provider.
+        ChangeNotifierProvider(create: (_) => ConfiguracionProvider()),
+        ChangeNotifierProxyProvider<TemasProvider, SugeridosProvider>(
           create: (_) => SugeridosProvider(
             TemasSugeridosRepository(TriviaService()),
           ),
+          update: (_, temas, sugeridos) => sugeridos!..conectar(temas),
         ),
       ],
       child: const MyApp(),

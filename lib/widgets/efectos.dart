@@ -1,6 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../theme/app_tema.dart';
+import 'package:provider/provider.dart';
+import '../providers/configuracion_provider.dart';
 
 /// Fondo degradado de rosa a crema, común a todas las pantallas.
 class Fondo extends StatelessWidget {
@@ -10,18 +12,16 @@ class Fondo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final azul = context.select<ConfiguracionProvider, bool>((c) => c.temaAzul);
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            Colores.rosa,
-            Colores.naranja,
-            Colores.durazno,
-            Colores.crema,
-          ],
-          stops: [0, 0.35, 0.7, 1],
+          colors: azul
+              ? const [Color(0xFF5E9CFF), Color(0xFF8CC4FF), Color(0xFFC4E2FF), Color(0xFFF0F8FF)]
+              : const [Colores.rosa, Colores.naranja, Colores.durazno, Colores.crema],
+          stops: const [0, 0.35, 0.7, 1],
         ),
       ),
       child: SafeArea(child: child),
