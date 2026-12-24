@@ -1,12 +1,25 @@
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ConfiguracionProvider extends ChangeNotifier {
+  ConfiguracionProvider() {
+    _cargar();
+  }
+
+  Future<void> _cargar() async {
+    final prefs = await SharedPreferences.getInstance();
+    _temaAzul = prefs.getBool('temaAzul') ?? false;
+    notifyListeners();
+  }
+
   bool _temaAzul = false;          // el dato (privado)
   bool get temaAzul => _temaAzul;  // para leerlo desde fuera
 
-  void cambiarTema() {             // para modificarlo
+  Future<void> cambiarTema() async {
     _temaAzul = !_temaAzul;
-    notifyListeners();             // avisa que hubo un cambio
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('temaAzul', _temaAzul);
   }
   
   String _idioma = 'es';
