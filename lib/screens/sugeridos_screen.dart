@@ -146,9 +146,8 @@ class _TarjetaSugerido extends StatelessWidget {
                       foregroundColor: Colors.white,
                     ),
                     icon: const Icon(Icons.add),
-                    onPressed: () => context
-                        .read<TemasProvider>()
-                        .agregar(tema.nombre, 'Sugerido desde Open Trivia DB'),
+                    onPressed: () =>
+                        context.read<SugeridosProvider>().agregarATemas(tema),
                   ),
           ],
         ),

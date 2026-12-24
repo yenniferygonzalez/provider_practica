@@ -5,6 +5,7 @@ import '../theme/app_tema.dart';
 import '../utils/registro_rebuilds.dart';
 import '../widgets/efectos.dart';
 import 'lista_screen.dart';
+import '../providers/configuracion_provider.dart';
 
 class PerfilScreen extends StatelessWidget {
   const PerfilScreen({super.key});
@@ -24,74 +25,87 @@ class PerfilScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Fondo(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 40, 24, 32),
+        child: Stack(
           children: [
-            const Aparecer(child: _Avatar()),
-            const SizedBox(height: 32),
-            const Aparecer(
-              orden: 1,
-              child: Text(
-                'Hola, Yennifer',
-                textAlign: TextAlign.center,
-                style: estiloTitulo,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Aparecer(
-              orden: 1,
-              child: Text(
-                'Servicio social · Flutter con Provider',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colores.textoSuave),
-              ),
-            ),
-            const SizedBox(height: 32),
-            const Aparecer(
-              orden: 2,
-              child: TarjetaVidrio(
-                child: Column(
-                  children: [
-                    Text(
-                      'Yennifer García',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    SizedBox(height: 4),
-                    Text('Practicante de desarrollo móvil'),
-                    SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+            ListView(
+              padding: const EdgeInsets.fromLTRB(24, 40, 24, 32),
+              children: [
+                const Aparecer(child: _Avatar()),
+                const SizedBox(height: 32),
+                const Aparecer(
+                  orden: 1,
+                  child: Text(
+                    'Hola, Yennifer',
+                    textAlign: TextAlign.center,
+                    style: estiloTitulo,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Aparecer(
+                  orden: 1,
+                  child: Text(
+                    'Servicio social · Flutter con Provider',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colores.textoSuave),
+                  ),
+                ),
+                const SizedBox(height: 32),
+                const Aparecer(
+                  orden: 2,
+                  child: TarjetaVidrio(
+                    child: Column(
                       children: [
-                        Icon(Icons.location_on, size: 18),
-                        SizedBox(width: 6),
-                        Text('Ciudad de México'),
+                        Text(
+                          'Yennifer García',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Text('Practicante de desarrollo móvil'),
+                        SizedBox(height: 12),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.location_on, size: 18),
+                            SizedBox(width: 6),
+                            Text('Ciudad de México'),
+                          ],
+                        ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
+                const SizedBox(height: 16),
+                const Aparecer(orden: 3, child: _ResumenProgreso()),
+                const SizedBox(height: 12),
+                const Aparecer(orden: 3, child: _ResumenRepasos()),
+                const SizedBox(height: 24),
+                Aparecer(
+                  orden: 4,
+                  child: FilledButton.icon(
+                    icon: const Icon(Icons.menu_book),
+                    label: const Text('Ver temas'),
+                    onPressed: () => _abrirTemas(context),
+                  ),
+                ),
+              ],
+            ),
+            Positioned(
+              top: 0,
+              right: 0,
+              child: IconButton(
+                icon: const Icon(Icons.palette),
+                onPressed: () =>
+                    context.read<ConfiguracionProvider>().cambiarTema(),
               ),
             ),
-            const SizedBox(height: 16),
-            const Aparecer(orden: 3, child: _ResumenProgreso()),
-            const SizedBox(height: 12),
-            const Aparecer(orden: 3, child: _ResumenRepasos()),
-            const SizedBox(height: 24),
-            Aparecer(
-              orden: 4,
-              child: FilledButton.icon(
-                icon: const Icon(Icons.menu_book),
-                label: const Text('Ver temas'),
-                onPressed: () => _abrirTemas(context),
-              ),
-            ),
-          ],
+          ]
         ),
       ),
     );
-  }
+  } //build
 }
 
 /// Progreso de temas completados.
@@ -198,7 +212,7 @@ class _Avatar extends StatelessWidget {
               fontFamily: 'serif',
               fontSize: 48,
               fontWeight: FontWeight.w700,
-              color: Colores.rosa,
+              color: Colores.texto,
             ),
           ),
         ),

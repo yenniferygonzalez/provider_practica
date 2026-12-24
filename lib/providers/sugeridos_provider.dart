@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import '../models/tema_sugerido.dart';
 import '../repositories/temas_sugeridos_repository.dart';
+import 'temas_provider.dart';
 
 /// Los cuatro estados posibles de la carga.
 enum EstadoCarga { inicial, cargando, exito, error }
@@ -22,6 +23,16 @@ class SugeridosProvider extends ChangeNotifier {
   EstadoCarga get estado => _estado;
   List<TemaSugerido> get temas => List.unmodifiable(_temas);
   String get mensajeError => _mensajeError;
+  TemasProvider? _temasProvider;
+
+  /// Recibe el provider del que depende.
+  void conectar(TemasProvider temas) => _temasProvider = temas;
+
+  void agregarATemas(TemaSugerido tema) {
+    final destino = _temasProvider;
+    if (destino == null || destino.existeTitulo(tema.nombre)) return;
+    destino.agregar(tema.nombre, 'Sugerido desde Open Trivia DB');
+  }
 
   /// Carga los temas solo la primera vez que se necesitan.
   Future<void> cargarSiHaceFalta() async {
