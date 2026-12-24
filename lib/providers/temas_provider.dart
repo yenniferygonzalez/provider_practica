@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import '../models/tema.dart';
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Guarda la lista de temas y avisa a la interfaz cuando cambia.
 class TemasProvider extends ChangeNotifier {
@@ -11,6 +13,46 @@ class TemasProvider extends ChangeNotifier {
   ];
 
   bool _recargando = false;
+  bool _cargado = false;
+
+  TemasProvider() {
+    _cargar();
+  }
+
+  Future<void> _cargar() async {
+    final prefs = await SharedPreferences.getInstance();
+    final guardados = prefs.getStringList('temas');
+    if (guardados != null) {
+      _temas.clear();
+      for (final texto in guardados) {
+        final m = jsonDecode(texto);
+        _temas.add(Tema(m['titulo'], m['detalle'],
+            completado: m['completado'], repasos: m['repasos']));
+      }
+    }
+    _cargado = true;
+    notifyListeners();
+  }
+
+  Future<void> _guardar() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('temas', [
+      for (final t in _temas)
+        jsonEncode({
+          'titulo': t.titulo,
+          'detalle': t.detalle,
+          'completado': t.completado,
+          'repasos': t.repasos,
+        }),
+    ]);
+  }
+
+  // Cada cambio que se avisa, también se guarda.
+  @override
+  void notifyListeners() {
+    super.notifyListeners();
+    if (_cargado) _guardar();
+  }
 
   /// Lista de solo lectura: solo se modifica con los métodos de esta clase.
   List<Tema> get temas => List.unmodifiable(_temas);
