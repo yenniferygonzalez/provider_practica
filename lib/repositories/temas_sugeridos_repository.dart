@@ -13,6 +13,8 @@ class ErrorDeApi implements Exception {
 /// Capa de repositorio: usa el servicio y traduce los errores técnicos
 /// a mensajes claros. También ordena los datos antes de entregarlos.
 class TemasSugeridosRepository {
+
+  void cerrar() => _servicio.cerrar();
   TemasSugeridosRepository(this._servicio);
 
   final TriviaService _servicio;

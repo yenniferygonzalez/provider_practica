@@ -10,6 +10,12 @@ enum EstadoCarga { inicial, cargando, exito, error }
 class SugeridosProvider extends ChangeNotifier {
   SugeridosProvider(this._repositorio);
 
+  @override
+  void dispose() {
+    _repositorio.cerrar();
+    super.dispose();
+  }
+
   final TemasSugeridosRepository _repositorio;
 
   /// Tiempo mínimo que se muestra el esqueleto, para que no parpadee
