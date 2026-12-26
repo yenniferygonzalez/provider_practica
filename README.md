@@ -67,3 +67,16 @@ lib/
 
 - Todavía no tengo claro cuándo conviene poner un Provider más abajo en el árbol de widgets en lugar de arriba de toda la app, como lo hice yo.
 - No estoy segura de cuándo vale la pena usar `select` en lugar de `watch` en una app pequeña como esta, donde casi no se nota la diferencia.
+
+## Semana 2
+- **Día 6:** consumí la API Open Trivia DB con http, separando servicio, repositorio y Provider, con estados de carga, éxito y error.
+- **Día 7:** usé MultiProvider, agregué el cambio de color (rosa o azul) y con ChangeNotifierProxyProvider el Provider de sugeridos usa el de temas.
+- **Día 8:** guardé los temas y el color con shared_preferences.
+- **Día 9:** agregué dispose() para cerrar la conexión con la API.
+- **Día 10:** hice dos pruebas unitarias y una de widget (`fvm flutter test`).
+
+## Shared Preferences y Secure Storage
+Shared Preferences guarda datos simples sin cifrar, como mis temas y el color. Secure Storage los guarda cifrados y se usa para datos sensibles, como tokens o contraseñas.
+
+## Ubicación de los Providers
+Están arriba en la app porque se comparten entre pantallas. Me falta revisar cuáles se pueden ubicar más abajo, como FormularioTemaProvider.
