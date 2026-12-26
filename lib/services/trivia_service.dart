@@ -12,6 +12,7 @@ class ErrorHttp implements Exception {
 /// Capa de servicio: solo sabe hablar con la API (red y JSON).
 /// No decide qué mensaje ve la persona ni guarda estado.
 class TriviaService {
+  void cerrar() => _cliente.close();
   TriviaService({http.Client? cliente}) : _cliente = cliente ?? http.Client();
 
   final http.Client _cliente;
